@@ -473,9 +473,9 @@
       "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
      },
      "contatto_id": {
+      "description": "cronologia del contatto; non insieme ad azienda_id",
       "type": "string",
-      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
-      "description": "cronologia del contatto; non insieme ad azienda_id"
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
      },
      "azienda_id": {
       "description": "diario delle note dell'azienda (l'id è in scheda_contatto di un suo referente, campo azienda.id); non insieme a contatto_id",
@@ -489,6 +489,7 @@
      },
      "tipo": {
       "default": "nota",
+      "description": "solo con contatto_id",
       "type": "string",
       "enum": [
        "telefonata",
@@ -496,8 +497,7 @@
        "whatsapp",
        "incontro",
        "nota"
-      ],
-      "description": "solo con contatto_id"
+      ]
      },
      "ricevuta": {
       "default": false,
@@ -1986,7 +1986,7 @@
   {
    "name": "autocontrollo_stato",
    "title": "Autocontrollo: stato dei registri",
-   "description": "Registri HACCP dell'attività (modulo Autocontrollo): apparecchiature con limiti e letture al giorno, voci del piano di pulizia, letture, pulizie e chiusure del periodo, la merce ricevuta nel periodo (documenti con gli id delle righe, che servono per correggerle) e le righe non conformi del mese, cosa manca nei giorni passati e le letture di oggi ancora da fare. Ogni controllo ha fonte e classificazione: chiama «obbligo di legge» solo ciò che ha obbligo_di_legge true, e ricorda all'utente solo i controlli elencati qui. Usalo prima di registrare, per avere gli id. Senza date: gli ultimi 7 giorni; al massimo 62 giorni.",
+   "description": "Registri HACCP dell'attività (modulo Autocontrollo): apparecchiature con limiti e letture al giorno, voci del piano di pulizia, letture, pulizie e chiusure del periodo, la merce ricevuta nel periodo (documenti con gli id delle righe, che servono per correggerle) le righe non conformi del mese, le non conformità annotate a mano (non_conformita_annotate: quelle del periodo e tutte le aperte), cosa manca nei giorni passati e le letture di oggi ancora da fare. Ogni controllo ha fonte e classificazione: chiama «obbligo di legge» solo ciò che ha obbligo_di_legge true, e ricorda all'utente solo i controlli elencati qui. Usalo prima di registrare, per avere gli id. Senza date: gli ultimi 7 giorni; al massimo 62 giorni.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -2275,7 +2275,7 @@
   {
    "name": "autocontrollo_elenco_fornitori",
    "title": "Autocontrollo: fornitori",
-   "description": "Fornitori della merce dell'attività (modulo Autocontrollo), con id, partita IVA e contatto. Usalo prima di registrare un ricevimento o di creare un fornitore, per non farne un doppione. Senza anche_disattivati solo quelli attivi.",
+   "description": "Fornitori della merce dell'attività (modulo Autocontrollo), con id, partita IVA, contatto, indirizzo, cosa fornisce e data della dichiarazione di conformità (null = non ricevuta). Usalo prima di registrare un ricevimento o di creare un fornitore, per non farne un doppione. Senza anche_disattivati solo quelli attivi.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -2362,6 +2362,20 @@
       "description": "telefono, email o referente",
       "type": "string",
       "maxLength": 200
+     },
+     "indirizzo": {
+      "type": "string",
+      "maxLength": 200
+     },
+     "prodotti_forniti": {
+      "description": "che cosa fornisce, es. «affettati, formaggi»",
+      "type": "string",
+      "maxLength": 300
+     },
+     "dichiarazione_conformita": {
+      "description": "AAAA-MM-GG, solo se l'utente dice di averla ricevuta: mai inventata",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
      },
      "note": {
       "type": "string",
@@ -2751,6 +2765,118 @@
     "title": "Autocontrollo: correggi una riga di merce ricevuta",
     "readOnlyHint": false,
     "destructiveHint": true,
+    "idempotentHint": false,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "autocontrollo_registra_non_conformita",
+   "title": "Autocontrollo: annota una non conformità",
+   "description": "Annota nel registro una non conformità che l'utente descrive e che non è già una lettura fuori limite, una pulizia non conforme o merce non conforme (quelle si registrano nel loro registro): un frigo guasto, un prodotto scaduto, un imballo rotto, un infestante. giorno = quando l'utente l'ha notata (default oggi, mai futuro). problema è nelle parole dell'utente, mai inventato né dedotto. Se l'utente dice che è già risolta servono risoluzione e risolta_il; altrimenti resta da risolvere e si chiude dopo con autocontrollo_risolvi_non_conformita. Non dire mai se un prodotto è sicuro: lo valuta il responsabile HACCP. In due passi: prima conferma false (anteprima), mostri il riepilogo, poi conferma true solo dopo un sì esplicito. Non si cancella: gli errori li corregge l'utente dal gestionale, indicando il motivo.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "attivita_id": {
+      "description": "id dell'attività commerciale (ristorante, negozio…) da elenco_attivita. Obbligatorio se l'utente ne ha più di una.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+     },
+     "conferma": {
+      "default": false,
+      "description": "false = anteprima: non scrive nulla e restituisce il riepilogo esatto. true solo dopo che l'utente ha visto l'anteprima e ha detto sì esplicitamente",
+      "type": "boolean"
+     },
+     "giorno": {
+      "description": "AAAA-MM-GG, default oggi; mai un giorno futuro",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+     },
+     "problema": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000,
+      "description": "che problema c'è, con le parole dell'utente"
+     },
+     "risoluzione": {
+      "description": "come è stato risolto, solo se l'utente dice che lo è già",
+      "type": "string",
+      "maxLength": 1000
+     },
+     "risolta_il": {
+      "description": "AAAA-MM-GG del giorno di risoluzione, default oggi se c'è la risoluzione",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+     },
+     "sede": {
+      "description": "nome della sede, se l'attività ne ha più di una; senza, la sede principale",
+      "type": "string",
+      "maxLength": 80
+     },
+     "origine": {
+      "type": "string",
+      "enum": [
+       "utente",
+       "foto"
+      ],
+      "description": "come l'utente ha ottenuto il dato: utente = l'ha letto lui e te l'ha detto o scritto; foto = l'hai letto tu in una foto del termometro o del registro che ti ha mandato"
+     }
+    },
+    "required": [
+     "problema",
+     "origine"
+    ]
+   },
+   "annotations": {
+    "title": "Autocontrollo: annota una non conformità",
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "autocontrollo_risolvi_non_conformita",
+   "title": "Autocontrollo: risolvi una non conformità",
+   "description": "Segna come risolta una non conformità annotata a mano e ancora aperta (id da autocontrollo_stato, non_conformita_annotate con da_risolvere true): come è stato risolto, con le parole dell'utente, e il giorno (default oggi, mai futuro né prima del problema). Una sola volta: se è già risolta lo dice e l'utente la corregge dal gestionale con il motivo. In due passi: prima conferma false (anteprima), poi conferma true solo dopo un sì esplicito.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "attivita_id": {
+      "description": "id dell'attività commerciale (ristorante, negozio…) da elenco_attivita. Obbligatorio se l'utente ne ha più di una.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+     },
+     "conferma": {
+      "default": false,
+      "description": "false = anteprima: non scrive nulla e restituisce il riepilogo esatto. true solo dopo che l'utente ha visto l'anteprima e ha detto sì esplicitamente",
+      "type": "boolean"
+     },
+     "non_conformita_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "description": "id di non conformità (dai risultati degli altri strumenti)"
+     },
+     "risoluzione": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000,
+      "description": "come è stato risolto, con le parole dell'utente"
+     },
+     "risolta_il": {
+      "description": "AAAA-MM-GG, default oggi",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+     }
+    },
+    "required": [
+     "non_conformita_id",
+     "risoluzione"
+    ]
+   },
+   "annotations": {
+    "title": "Autocontrollo: risolvi una non conformità",
+    "readOnlyHint": false,
+    "destructiveHint": false,
     "idempotentHint": false,
     "openWorldHint": false
    }

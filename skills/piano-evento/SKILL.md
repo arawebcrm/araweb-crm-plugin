@@ -36,7 +36,7 @@ Dopo il sì, in quest'ordine:
 I messaggi diretti ai clienti (WhatsApp, email, SMS) seguono le regole della skill `promozioni`: solo a chi ha il consenso per quel canale, con mittente e modo di disiscriversi nel testo. Per il grazie del giorno dopo i destinatari sono quelli di `cerca_contatti` con `evento` e `solo_presenti: true`.
 
 ## 5. Chiudi
-Riassumi cosa hai creato (quante cose da fare, quanti contenuti) e dove trovarli nel gestionale: **Marketing → Eventi**, **Marketing → Calendario editoriale** e la pagina **Attività**. Se l'evento accetta prenotazioni online, ricorda che link e QR sono nella scheda dell'evento.
+Riassumi cosa hai creato (quante cose da fare, quanti contenuti) e dove trovarli nel gestionale: **Marketing → Eventi**, **Marketing → Calendario editoriale** e la pagina **Cose da fare**. Se l'evento accetta prenotazioni online, ricorda che link e QR sono nella scheda dell'evento.
 
 ## Come sta andando
 Se l'utente chiede a che punto è un evento, leggi `scheda_evento` e confronta le prenotazioni con l'obiettivo e con la soglia del giorno. Se è sotto, proponi il rimedio previsto nel piano; se l'evento è passato, di' quanti sono venuti rispetto ai prenotati e proponi il grazie con la recensione.

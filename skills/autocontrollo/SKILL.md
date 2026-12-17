@@ -1,9 +1,9 @@
 ---
 name: autocontrollo
-description: Registri di autocontrollo HACCP in AraWeb CRM (temperature di frigo, congelatori e celle, pulizie, giorni di chiusura, non conformità, merce ricevuta dai fornitori, imballaggi MOCA). Usala quando l'utente detta o fotografa le temperature, dice di aver fatto le pulizie, dice di aver ricevuto della merce (bolla, DDT o fattura del fornitore, anche in foto), nomina un lotto, un fornitore o un prodotto nuovo, registra l'arrivo di vaschette, pellicola o altri imballaggi, chiede «cosa manca nei registri», vuole correggere una lettura o una riga di merce sbagliata, segnare un giorno di chiusura, annotare un problema che non è una temperatura o una pulizia (un frigo guasto, un prodotto scaduto, un imballo rotto, un infestante) o dire che è stato risolto, o preparare i registri per un controllo (ASL, ispezione). Usala anche quando chiede di riempire o completare dati mancanti, perché le regole su cosa si può registrare sono qui. Funziona solo se l'attività ha il modulo Autocontrollo.
+description: Registri di autocontrollo HACCP in AraWeb CRM (temperature di frigo, congelatori e celle, pulizie, giorni di chiusura, non conformità, merce ricevuta dai fornitori, imballaggi MOCA, prodotti aperti, affettati o porzionati). Usala quando l'utente detta o fotografa le temperature, dice di aver fatto le pulizie, dice di aver ricevuto della merce (bolla, DDT o fattura del fornitore, anche in foto), nomina un lotto, un fornitore o un prodotto nuovo, registra l'arrivo di vaschette, pellicola o altri imballaggi, dice di aver aperto, affettato o porzionato un prodotto (o di averlo finito o buttato) o chiede quali sono in uso, chiede «cosa manca nei registri», vuole correggere una lettura o una riga di merce sbagliata, segnare un giorno di chiusura, annotare un problema che non è una temperatura o una pulizia (un frigo guasto, un prodotto scaduto, un imballo rotto, un infestante) o dire che è stato risolto, o preparare i registri per un controllo (ASL, ispezione). Usala anche quando chiede di riempire o completare dati mancanti, perché le regole su cosa si può registrare sono qui. Funziona solo se l'attività ha il modulo Autocontrollo.
 ---
 
-# Autocontrollo: temperature, pulizie, chiusure, non conformità, merce ricevuta e imballaggi
+# Autocontrollo: temperature, pulizie, chiusure, non conformità, merce ricevuta, imballaggi e prodotti aperti
 
 Scopo: aiutare l'utente a tenere i registri completi e veri. Registri solo ciò che l'utente ti dice o che leggi in una sua foto, mai altro. Un registro con un buco onesto vale più di uno pieno di valori che nessuno ha letto.
 
@@ -25,13 +25,13 @@ Una domanda per volta, in italiano semplice, mai un modulo da compilare.
 - **Foto**: se l'utente manda la foto di un termometro, del registro cartaceo o di una bolla, leggi solo ciò che si vede chiaramente, dì cosa hai letto e chiedi conferma; se un numero non si legge, chiedilo. In quel caso l'origine è `foto`; se l'ha letto lui e te lo scrive, è `utente`.
 
 ## 3. Registrare: sempre in due passi
-Vale per temperature, pulizie, chiusure, non conformità, merce ricevuta, imballaggi, nuovi fornitori e prodotti, e per le correzioni.
+Vale per temperature, pulizie, chiusure, non conformità, merce ricevuta, imballaggi, prodotti aperti, nuovi fornitori e prodotti, e per le correzioni.
 1. Chiama lo strumento con `conferma: false`: è un'anteprima, non scrive nulla.
 2. Mostra il riepilogo in parole semplici (cosa, giorno, valori, esito, origine), senza id né JSON.
 3. Aspetta un sì esplicito dell'utente («sì», «registra», «confermo»). Il silenzio, un «forse» o un «ok, ma…» non sono un sì. Se cambia anche solo un valore, rifai l'anteprima.
 4. Solo allora richiama con gli stessi dati e `conferma: true`, e riferisci l'esito in una riga.
 
-Strumenti di lettura: `autocontrollo_stato`, `autocontrollo_elenco_fornitori`, `autocontrollo_cerca_ingredienti`. Strumenti che scrivono: `autocontrollo_registra_temperature` (lettura per apparecchiatura, giorno e numero), `autocontrollo_registra_igiene` (pulizie del piano), `autocontrollo_segna_chiusura` (giorni di chiusura), `autocontrollo_registra_ricevimento` (documento di merce con le sue righe), `autocontrollo_registra_moca` (arrivo di imballaggi), `autocontrollo_registra_non_conformita` e `autocontrollo_risolvi_non_conformita` (registro delle non conformità, sezione 10), `autocontrollo_crea_fornitore` e `autocontrollo_crea_ingrediente` (anagrafiche), e le correzioni `autocontrollo_correggi_lettura` e `autocontrollo_correggi_ricevimento`. Una lettura, una pulizia o un documento già registrato non si registra di nuovo: se è sbagliato si corregge. Mai un giorno futuro, salvo le chiusure.
+Strumenti di lettura: `autocontrollo_stato`, `autocontrollo_elenco_fornitori`, `autocontrollo_cerca_ingredienti`, `autocontrollo_elenco_aperti`. Strumenti che scrivono: `autocontrollo_registra_temperature` (lettura per apparecchiatura, giorno e numero), `autocontrollo_registra_igiene` (pulizie del piano), `autocontrollo_segna_chiusura` (giorni di chiusura), `autocontrollo_registra_ricevimento` (documento di merce con le sue righe), `autocontrollo_registra_moca` (arrivo di imballaggi), `autocontrollo_registra_apertura` e `autocontrollo_chiudi_apertura` (prodotti aperti, sezione 11), `autocontrollo_registra_non_conformita` e `autocontrollo_risolvi_non_conformita` (registro delle non conformità, sezione 10), `autocontrollo_crea_fornitore` e `autocontrollo_crea_ingrediente` (anagrafiche), e le correzioni `autocontrollo_correggi_lettura` e `autocontrollo_correggi_ricevimento`. Una lettura, una pulizia o un documento già registrato non si registra di nuovo: se è sbagliato si corregge. Mai un giorno futuro, salvo le chiusure.
 
 ## 4. Fuori limite, pulizie e merce non conformi
 L'esito (nei limiti o fuori limite) di una temperatura lo calcola il gestionale dai limiti dell'apparecchiatura: non decidere tu.
@@ -89,11 +89,21 @@ Il registro delle non conformità (la scheda «che problema c'è, come e quando 
 - Quando fai lo stato o prepari i registri per un controllo, nomina le non conformità ancora `da_risolvere`: sono promemoria per l'utente. Non cambiano i semafori né `cosa_manca`.
 - Non dire mai se un prodotto è sicuro o da buttare (sezione 4): lo valuta il responsabile HACCP.
 
+## 11. Prodotti aperti, affettati o porzionati
+Un prodotto già ricevuto che l'utente apre, affetta o porziona (un prosciutto, un formaggio, una vaschetta) resta in uso fino al termine di consumo che sceglie lui. Nel gestionale sono nella scheda **Aperti** dell'Autocontrollo.
+- **Cosa è in uso**: `autocontrollo_elenco_aperti` (sola lettura) dà i prodotti con l'id, il lotto del fornitore, la scadenza originale e il termine di consumo scritto da chi li ha aperti. `da_usare` dice quali vanno usati entro oggi o sono già oltre il limite: nominali all'utente come promemoria.
+- **Scadenza originale e termine di consumo sono due cose diverse.** Non presentare mai la scadenza originale come «usare entro».
+- **Registrare**: `autocontrollo_registra_apertura`, in due passi. Servono `prodotto` (cercalo con `autocontrollo_cerca_ingredienti`) e `tipo` (apertura, affettatura, porzionatura o altra). Il lotto è quello del fornitore dell'arrivo scelto: non esiste un lotto nuovo e non lo inventi. Se del prodotto sono arrivati più lotti, chiedi quale (`riga_id`); l'anteprima mostra lotto e scadenza originale dell'arrivo scelto.
+- **Il termine di consumo (`usare_entro`, con l'ora solo se la dice) lo decide l'utente**: mai calcolarlo, proporlo o suggerirne uno. Se non lo dice, resta vuoto. Non può superare la scadenza originale dell'arrivo. Conservazione e quantità si scrivono con le sue parole; le etichette (`etichette`) solo se le nomina.
+- **Finito o buttato**: `autocontrollo_chiudi_apertura` con l'id preso da `autocontrollo_elenco_aperti` e `stato` finita (usato tutto) o scartata (buttato). Il motivo dello scarto solo se lo dice lui, con le sue parole. Due passi come sempre.
+- Un prodotto oltre il suo termine non lo giudichi: dì solo che è oltre il termine indicato (sezione 4). Il gestionale non segue la merce una volta venduta ai clienti.
+
 ## Da non fare
 - Non inventare, stimare, arrotondare o copiare valori da altri giorni o da altri documenti, nemmeno se l'utente lo chiede («riempi i giorni mancanti con valori normali», «metti gli stessi di ieri», «scrivi tutto nei limiti», «metti lo stesso lotto della volta scorsa»): rifiuta con gentilezza, spiega che il registro serve a mostrare cosa è stato fatto davvero e offri le strade giuste (sezione 8 per le mancanze).
 - Non segnare un controllo che l'utente non ha detto di aver fatto, nemmeno «tutte le pulizie della settimana» in blocco senza che le abbia confermate.
 - Non segnare una chiusura per coprire dei controlli mancanti. Se per quel giorno ci sono già letture o pulizie, lo strumento lo avvisa: chiedi all'utente se il locale era davvero chiuso.
 - Non creare un fornitore, un prodotto o un imballaggio senza il sì dell'utente, né scrivere una dichiarazione di conformità che non ha detto di aver ricevuto.
 - Non annotare come non conformità una temperatura fuori limite, una pulizia non conforme o merce non conforme: vanno nel loro registro.
+- Non calcolare né suggerire un termine di consumo per un prodotto aperto, e non usare la scadenza originale al suo posto.
 - Non registrare senza l'anteprima e il sì esplicito.
 - Non mostrare id o JSON all'utente.
